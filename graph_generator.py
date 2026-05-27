@@ -15,16 +15,17 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402  (debe ir después del use())
 
 
-# Funciones de cada complejidad. Se desplazan log y n*log para evitar
-# valores 0 en n=1 (que romperían la escala logarítmica del eje Y).
-# El desplazamiento +1 mantiene la forma asintótica de cada curva.
+# Funciones de cada complejidad. Se normalizan para que todas valgan
+# 1 en n=1 (origen común). Esto preserva la forma asintótica — la
+# notación Big-O ignora constantes multiplicativas, así que 2^n y
+# 2^(n-1) pertenecen a la misma clase de complejidad.
 COMPLEXITY_FUNCS = {
     "O(1)":       lambda n: 1,
     "O(log n)":   lambda n: math.log2(n) + 1,
     "O(n)":       lambda n: n,
     "O(n log n)": lambda n: n * (math.log2(n) + 1),
     "O(n^2)":     lambda n: n ** 2,
-    "O(2^n)":     lambda n: 2 ** n,
+    "O(2^n)":     lambda n: 2 ** (n - 1),
 }
 
 # Paleta sincronizada con la UI web.

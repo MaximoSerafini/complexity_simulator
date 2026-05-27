@@ -280,13 +280,16 @@ def buscar_par(lista):
   function drawChart(highlighted) {
     const ns = Array.from({ length: 20 }, (_, i) => i + 1);
     const log2 = (n) => (n > 1 ? Math.log2(n) : 0);
+    // Funciones normalizadas para arrancar todas en (n=1, y=1).
+    // En Big-O las constantes multiplicativas se ignoran, así que
+    // 2^(n-1) sigue siendo O(2^n) — sólo desplaza el origen visual.
     const fns = {
       "O(1)":       () => 1,
-      "O(log n)":   (n) => log2(n) + 1,            // +1 evita log(0) → -∞ en escala log
+      "O(log n)":   (n) => log2(n) + 1,
       "O(n)":       (n) => n,
-      "O(n log n)": (n) => n * log2(n) || 1,
+      "O(n log n)": (n) => n * (log2(n) + 1),
       "O(n^2)":     (n) => n ** 2,
-      "O(2^n)":     (n) => Math.pow(2, n),
+      "O(2^n)":     (n) => Math.pow(2, n - 1),
     };
 
     const datasets = Object.entries(fns).map(([label, f]) => {
