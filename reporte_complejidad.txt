@@ -1,0 +1,50 @@
+================================================================
+REPORTE DE COMPLEJIDAD COMPUTACIONAL
+Materia: Modelos y Simulación
+================================================================
+Archivo analizado : C:\Users\maxim\Desktop\complexity_simulator\examples\fibonacci_recursivo.py
+
+[ MÉTRICAS DEL CÓDIGO ]
+  Funciones definidas       : 1
+    └─ fibonacci
+  Bucles for                : 1
+  Bucles while              : 0
+  Sentencias if             : 2
+  Ramas elif                : 0
+  Ramas else                : 0
+  Llamadas a funciones      : 5
+  Anidamiento máx. bucles   : 1
+  Anidamiento máx. ifs      : 1
+  Recursividad detectada    : sí
+    └─ funciones recursivas        : fibonacci
+    └─ recursividad múltiple en    : fibonacci
+  Llamadas a sort/sorted    : 0
+  Patrón log n en while     : no
+  Operaciones dentro de bucles: 0
+
+[ ESTRUCTURAS DE DATOS DETECTADAS ]
+  list      : 0
+  dict      : 0
+  set       : 0
+  tuple     : 0
+  comp. list : 0
+  comp. dict : 0
+  comp. set  : 0
+  comp. generator: 0
+  Creación anidada (matrices): no
+
+[ COMPLEJIDAD ESTIMADA ]
+  Tiempo  : O(2^n)
+    → Se detectó recursividad múltiple en: fibonacci (la función se llama a sí misma más de una vez en el cuerpo). Es el patrón clásico de complejidad exponencial.
+  Espacio : O(n)
+    → La recursividad consume pila proporcional a la profundidad de llamadas, lo que se aproxima como O(n).
+
+[ EVALUACIÓN CUALITATIVA ]
+  Mala o muy costosa: crecimiento exponencial; sólo viable para n muy pequeños.
+
+[ RECOMENDACIONES ]
+  • Aplicar memoización o programación dinámica para evitar recalcular subproblemas (puede reducir de O(2^n) a O(n)).
+  • Evaluar si las estructuras intermedias son realmente necesarias o si pueden reemplazarse por generadores/iteración perezosa.
+
+Gráfica generada en: C:\Users\maxim\Desktop\complexity_simulator\complexity_graph.png
+================================================================

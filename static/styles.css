@@ -1,0 +1,110 @@
+/* =============================================================
+   Estilos propios del Simulador de Complejidad Computacional.
+   Tailwind cubre el grueso; aquí se ajusta el editor, animaciones
+   y detalles que no quedan limpios sólo con utilidades.
+   ============================================================= */
+
+/* --- Fondo base ----------------------------------------------- */
+body {
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(16, 185, 129, 0.06), transparent 60%),
+    radial-gradient(1000px 600px at -10% 110%, rgba(99, 102, 241, 0.06), transparent 60%),
+    #0B1120;
+  min-height: 100vh;
+}
+
+/* --- CodeMirror overrides ------------------------------------- */
+.CodeMirror {
+  height: auto !important;
+  min-height: 380px;
+  font-family: 'Fira Code', ui-monospace, monospace !important;
+  font-size: 14px;
+  line-height: 1.55;
+  background: transparent !important;
+}
+.CodeMirror-scroll {
+  min-height: 380px;
+  padding: 8px 0;
+}
+.cm-s-dracula.CodeMirror,
+.cm-s-dracula .CodeMirror-gutters {
+  background: #0a101f !important;
+  border: 0;
+  color: #f8fafc;
+}
+.cm-s-dracula .CodeMirror-gutters {
+  border-right: 1px solid rgba(51, 65, 85, 0.5) !important;
+}
+.cm-s-dracula .CodeMirror-linenumber {
+  color: #475569;
+}
+.cm-s-dracula .CodeMirror-cursor {
+  border-left: 2px solid #22c55e;
+}
+.cm-s-dracula .CodeMirror-selected {
+  background: rgba(34, 197, 94, 0.18) !important;
+}
+.cm-s-dracula .CodeMirror-activeline-background {
+  background: rgba(148, 163, 184, 0.05) !important;
+}
+
+/* --- Animación de entrada de resultados ----------------------- */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+#results:not(.hidden) {
+  animation: fadeUp 0.45s ease-out;
+}
+
+/* Stagger animation en métricas */
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+#metrics-grid > * {
+  animation: popIn 0.4s ease-out backwards;
+}
+#metrics-grid > *:nth-child(1) { animation-delay: 0.05s; }
+#metrics-grid > *:nth-child(2) { animation-delay: 0.10s; }
+#metrics-grid > *:nth-child(3) { animation-delay: 0.15s; }
+#metrics-grid > *:nth-child(4) { animation-delay: 0.20s; }
+#metrics-grid > *:nth-child(5) { animation-delay: 0.25s; }
+#metrics-grid > *:nth-child(6) { animation-delay: 0.30s; }
+#metrics-grid > *:nth-child(7) { animation-delay: 0.35s; }
+#metrics-grid > *:nth-child(8) { animation-delay: 0.40s; }
+
+/* --- Respetar prefers-reduced-motion -------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --- Scrollbar discreta -------------------------------------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0b1120; }
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+/* --- Selección verde discreta -------------------------------- */
+::selection {
+  background: rgba(34, 197, 94, 0.35);
+  color: #f8fafc;
+}
+
+/* --- Focus visible (accesibilidad) --------------------------- */
+button:focus-visible,
+a:focus-visible,
+label:focus-visible,
+input:focus-visible {
+  outline: 2px solid #22c55e;
+  outline-offset: 2px;
+  border-radius: 8px;
+}

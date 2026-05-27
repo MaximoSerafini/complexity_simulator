@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de Complejidad Computacional</title>
+  <meta name="description" content="Analizador estático de complejidad Big O para código Python — Modelos y Simulación.">
+
+  <!-- Google Fonts: Fira Code + Fira Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Fira Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"Fira Code"', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- CodeMirror 5 (editor con highlight Python) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+
+  <!-- Chart.js (gráfica interactiva) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="text-slate-50 font-sans antialiased min-h-screen">
+
+  <!-- Fondo decorativo (glows) -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute -top-40 -right-40 w-[600px] h-[600px] bg-emerald-500/10 blur-3xl rounded-full"></div>
+    <div class="absolute -bottom-40 -left-40 w-[600px] h-[600px] bg-indigo-500/10 blur-3xl rounded-full"></div>
+  </div>
+
+  <!-- Navbar flotante -->
+  <header class="sticky top-4 mx-4 z-50">
+    <div class="max-w-6xl mx-auto rounded-2xl backdrop-blur-xl bg-slate-900/70 border border-slate-700/50 px-5 py-3 flex items-center justify-between shadow-lg shadow-black/30">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-400 to-green-600 flex items-center justify-center shadow-md shadow-emerald-500/30">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/>
+            <path d="M7 14l4-4 4 4 5-6"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-sm font-bold">Complexity Simulator</h1>
+          <p class="text-[11px] text-slate-400 font-mono">Modelos y Simulación</p>
+        </div>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 font-mono">
+        <span class="px-2 py-1 rounded bg-slate-800 border border-slate-700">AST</span>
+        <span class="px-2 py-1 rounded bg-slate-800 border border-slate-700">Big O</span>
+        <span class="px-2 py-1 rounded bg-slate-800 border border-slate-700">v1.0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="max-w-4xl mx-auto px-6 pt-14 pb-10 text-center">
+    <p class="text-xs sm:text-sm font-mono text-emerald-400 mb-3 tracking-wider uppercase">
+      <span class="opacity-70">//</span> análisis estático con AST
+    </p>
+    <h2 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-5 leading-[1.1]">
+      Simulador de
+      <span class="bg-gradient-to-r from-emerald-300 via-green-400 to-emerald-500 bg-clip-text text-transparent">
+        complejidad computacional
+      </span>
+    </h2>
+    <p class="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+      Pegá o subí un archivo Python y obtené una estimación automática de su complejidad
+      <span class="font-mono text-slate-200">Big O</span>, justificación, gráfica comparativa y recomendaciones.
+    </p>
+  </section>
+
+  <!-- Main -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-24 space-y-8">
+
+    <!-- Input card -->
+    <section class="rounded-3xl bg-slate-900/60 backdrop-blur border border-slate-700/50 shadow-2xl shadow-black/40 overflow-hidden">
+
+      <!-- Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-slate-800 bg-slate-950/60">
+        <div class="flex items-center gap-3">
+          <div class="flex gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+          </div>
+          <span id="filename-label" class="text-xs font-mono text-emerald-300 px-2 py-1 rounded bg-slate-800/80 border border-slate-700">codigo.py</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="cursor-pointer text-xs px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-emerald-500/50 hover:bg-slate-700 transition-colors font-medium inline-flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5-5m0 0l5 5m-5-5v12"/></svg>
+            Subir .py
+            <input type="file" id="file-input" accept=".py,.txt" class="hidden">
+          </label>
+          <button id="clear-btn" class="cursor-pointer text-xs px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-rose-500/50 transition-colors font-medium inline-flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg>
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <!-- Editor + drop overlay -->
+      <div id="drop-zone" class="relative">
+        <textarea id="code-input"></textarea>
+        <div id="drop-overlay" class="hidden absolute inset-2 bg-emerald-500/10 border-2 border-dashed border-emerald-400 rounded-2xl flex items-center justify-center pointer-events-none backdrop-blur-sm">
+          <div class="text-center">
+            <svg class="w-12 h-12 text-emerald-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            <p class="text-emerald-300 font-mono text-sm">Soltá tu archivo .py aquí</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Examples + CTA -->
+      <div class="px-5 py-4 border-t border-slate-800 bg-slate-950/40 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mr-1">Ejemplos:</span>
+          <div id="examples-chips" class="flex flex-wrap gap-2">
+            <span class="text-xs text-slate-500 font-mono">cargando…</span>
+          </div>
+        </div>
+        <button id="analyze-btn" class="group cursor-pointer inline-flex items-center justify-center gap-3 px-8 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-bold text-base shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50 transition-all hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100">
+          <svg id="analyze-spinner" class="hidden w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"/><path fill="currentColor" d="M4 12a8 8 0 018-8v4l4-4-4-4v4a8 8 0 100 16v-4l-4 4 4 4v-4a8 8 0 01-8-8z"/></svg>
+          <span id="analyze-label">Analizar complejidad</span>
+          <svg id="analyze-arrow" class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Error -->
+    <div id="error-banner" class="hidden rounded-2xl bg-rose-500/10 border border-rose-500/30 p-4 text-rose-200 text-sm font-mono"></div>
+
+    <!-- Resultados -->
+    <section id="results" class="hidden space-y-6">
+
+      <!-- Tarjetas hero: tiempo + espacio -->
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div id="time-card"></div>
+        <div id="space-card"></div>
+      </div>
+
+      <!-- Evaluación cualitativa -->
+      <div id="qualitative" class="rounded-2xl border border-slate-700/50 bg-slate-900/60 backdrop-blur p-5"></div>
+
+      <!-- Métricas -->
+      <div>
+        <h3 class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-3 flex items-center gap-2">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M9 19V6l12-3v13M9 19a3 3 0 11-6 0 3 3 0 016 0zm12-3a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Métricas del código
+        </h3>
+        <div id="metrics-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Justificación + Recomendaciones -->
+      <div class="grid lg:grid-cols-2 gap-5">
+        <div class="rounded-2xl border border-slate-700/50 bg-slate-900/60 backdrop-blur p-6">
+          <h3 class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-4 flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Justificación de la estimación
+          </h3>
+          <div id="justification" class="space-y-3 text-sm text-slate-300 leading-relaxed"></div>
+        </div>
+        <div class="rounded-2xl border border-slate-700/50 bg-slate-900/60 backdrop-blur p-6">
+          <h3 class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-4 flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Recomendaciones de mejora
+          </h3>
+          <ul id="recommendations" class="space-y-3 text-sm text-slate-300 leading-relaxed"></ul>
+        </div>
+      </div>
+
+      <!-- Gráfica -->
+      <div class="rounded-2xl border border-slate-700/50 bg-slate-900/60 backdrop-blur p-6">
+        <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
+          <div>
+            <h3 class="text-sm font-semibold mb-1 flex items-center gap-2">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M7 12l3-3 3 3 4-4M3 21h18M3 3v18"/></svg>
+              Comparación de crecimientos
+            </h3>
+            <p class="text-xs text-slate-400">La curva destacada corresponde a la complejidad estimada del código analizado.</p>
+          </div>
+          <span id="chart-badge" class="text-xs font-mono px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300"></span>
+        </div>
+        <div class="relative" style="height: 360px;">
+          <canvas id="chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Descargas -->
+      <div class="flex flex-wrap gap-3 justify-end">
+        <button id="download-graph-btn" class="cursor-pointer inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 text-sm font-medium transition-colors">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+          Descargar gráfica .png
+        </button>
+        <button id="download-report-btn" class="cursor-pointer inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 text-sm font-medium transition-colors">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Descargar reporte .txt
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/60 mt-12">
+    <div class="max-w-6xl mx-auto px-6 py-6 text-center text-xs text-slate-500 font-mono">
+      Simulador heurístico ·
+      <span class="text-slate-300">ast</span> ·
+      <span class="text-slate-300">matplotlib</span> ·
+      <span class="text-slate-300">FastAPI</span> ·
+      <span class="text-slate-300">Chart.js</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
